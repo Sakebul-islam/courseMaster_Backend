@@ -6,6 +6,9 @@ const Course = require("../models/Course");
 const PRIVATE_LESSON_FIELDS =
   "-syllabus.lessons.quiz.correctIndex -syllabus.lessons.videoUrl -syllabus.lessons.liveClassLink -syllabus.lessons.assignmentPrompt";
 
+// Treat user input as plain text inside a regular expression
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const getCourses = async (query) => {
   const {
     page = 1,
@@ -23,9 +26,10 @@ const getCourses = async (query) => {
   const filter = {};
 
   if (search && typeof search === "string") {
+    const safeSearch = escapeRegex(search.trim());
     filter.$or = [
-      { title: { $regex: search, $options: "i" } },
-      { instructorName: { $regex: search, $options: "i" } },
+      { title: { $regex: safeSearch, $options: "i" } },
+      { instructorName: { $regex: safeSearch, $options: "i" } },
     ];
   }
 
