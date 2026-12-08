@@ -33,14 +33,16 @@ const getCourses = async (query) => {
     ];
   }
 
-  if (category && typeof category === "string") {
-    filter.category = category;
+  if (category && typeof category === "string" && category.trim()) {
+    // "web" should find "Web Development"
+    filter.category = { $regex: escapeRegex(category.trim()), $options: "i" };
   }
 
   if (tags && typeof tags === "string") {
     const tagArray = tags.split(",").map(t => t.trim()).filter(t => t); // "mern,react"
     if (tagArray.length > 0) {
-      filter.tags = { $in: tagArray };
+      // case-insensitive exact tag match: "react" finds "React"
+      filter.tags = { $in: tagArray.map((t) => new RegExp(`^${escapeRegex(t)}$`, "i")) };
     }
   }
 
