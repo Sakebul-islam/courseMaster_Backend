@@ -2,6 +2,10 @@
 
 const Course = require("../models/Course");
 
+// Lesson content that must not reach visitors who are not enrolled
+const PRIVATE_LESSON_FIELDS =
+  "-syllabus.lessons.quiz.correctIndex -syllabus.lessons.videoUrl -syllabus.lessons.liveClassLink -syllabus.lessons.assignmentPrompt";
+
 const getCourses = async (query) => {
   const {
     page = 1,
@@ -44,6 +48,7 @@ const getCourses = async (query) => {
 
   const [courses, total] = await Promise.all([
     Course.find(filter)
+      .select(PRIVATE_LESSON_FIELDS)
       .sort(sortObj)
       .skip(skip)
       .limit(limitNum),
@@ -58,8 +63,10 @@ const getCourses = async (query) => {
   };
 };
 
-const getCourseById = async (id) => {
-  const course = await Course.findById(id);
+const getCourseById = async (id, { includeLessonContent = false } = {}) => {
+  const query = Course.findById(id);
+  if (!includeLessonContent) query.select(PRIVATE_LESSON_FIELDS);
+  const course = await query;
   if (!course) throw new Error("Course not found");
   return course;
 };
